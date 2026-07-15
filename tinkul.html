@@ -1,0 +1,57 @@
+
+from flask import Flask, render_template_string, request
+
+app = Flask(_name_)
+
+# Mock database for validation
+USER_DATA = {
+    "admin": "123"
+}
+
+# HTML layout for the login form
+LOGIN_FORM_HTML = """
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login Page</title>
+</head>
+<body>
+    <h2>Login Form</h2>
+    {% if error %}
+        <p style="color: red;"><strong>{{ error }}</strong></p>
+    {% endif %}
+    <form method="POST" action="/login">
+        <label>Username:</label><br>
+        <input type="text" name="username" required><br><br>
+        
+        <label>Password:</label><br>
+        <input type="password" name="password" required><br><br>
+        
+        <button type="submit">Login</button>
+    </form>
+</body>
+</html>
+"""
+
+@app.route('/')
+def home():
+    # Render the initial empty login form
+    return render_template_string(LOGIN_FORM_HTML)
+
+@app.route('/login', methods=['POST'])
+def login():
+    # 1. Reading data from the form fields using 'name' attributes
+    username_input = request.form.get('username')
+    password_input = request.form.get('password')
+
+    # 2. Verifying the login and password
+    correct_password = USER_DATA.get(username_input)
+
+    if correct_password and correct_password == password_input:
+        return f"<h1>Welcome, {username_input}! Login successful.</h1>"
+    else:
+        # If verification fails, reload form with an error message
+        return render_template_string(LOGIN_FORM_HTML, error="Invalid username or password.")
+
+if _name_ == '_main_':
+    app.run(debug=True)
